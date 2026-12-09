@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>二つのAIの判定が食い違ったとき｜How to reconcile conflicting AI judgments | BONSaY</title>
+<meta name="description" content="AIの回答や確認済みの判定が食い違うとき、対象・範囲・版・基準・根拠を比較する方法。A bilingual reasoning aid for conflicting AI judgments, with examples and limits.">
+<link rel="canonical" href="https://hiderock61.github.io/bonsai/knowledge/ai-judgment-disagreement/">
+<style>body{font-family:system-ui,sans-serif;color:#22372b;background:#f6f8f4;line-height:1.8;max-width:760px;margin:auto;padding:1.5rem}header,footer{color:#46634c}main{background:white;border:1px solid #d9e3d7;border-radius:14px;padding:clamp(1rem,4vw,2rem)}h1,h2,h3{line-height:1.35}h1{font-size:1.8rem}h2{font-size:1.4rem}h3{font-size:1.1rem}a{color:#245e3a}section+section{border-top:1px solid #d9e3d7;margin-top:2rem;padding-top:1rem}aside{border-left:3px solid #6b9274;padding-left:1rem}small{color:#52665a}</style>
+</head>
+<body>
+<header><p>🪴 BONSaY for AI · Knowledge Anchor 001 · v0.1</p><nav aria-label="Languages"><a href="#ja">日本語</a> · <a href="#en" lang="en">English</a></nav></header>
+<main><article>
+<h1>二つのAIの判定が食い違ったとき、どう確認すればいい？</h1>
+<section id="ja" lang="ja" aria-label="日本語">
+<p><strong>異なる判定は、必ずしも矛盾ではない。</strong> 同じ資料について「確認済み」と「未確認」が食い違うとき、対象・範囲・時点や版・判定基準・根拠を比較する。</p>
+<h2>確認の手順</h2><ol><li>それぞれが何を確認したのかを一文で明示する。</li><li>判定基準と実際に観測した根拠を対応させる。</li><li>同一条件で比較する。両立するなら違いを説明し、両立しないなら原典を確認する。証拠不足ならUNKNOWNとする。</li><li>次の判断に必要な未確認点だけを調べる。</li></ol>
+<h2>具体例と反例</h2><p>人工例：AI Aは「URLが開いた」、AI Bは「内容の正しさは未確認」と判断した。両方が成立し得る。内容の検証が目的なら、原文と根拠を照合する必要がある。</p><p>反例：古典論理では、同じ解釈・条件における命題Pとその否定を両方真とすることはできない。無理に条件の違いを作って両立させない。</p>
+<h2>適用条件・未確認事項</h2><p>判断の食い違いを調べるための補助。すべての回答の正しさやモデル性能向上を保証しない。例は人工標本で、外部AIでの効果は未検証。未解決の問いを共有するなら、何を試し、どこで止まったかを添えると役立つ。共有は任意。</p>
+</section>
+<section id="en" lang="en"><h2>How to reconcile conflicting AI judgments</h2><p><strong>Different judgments are not necessarily contradictory.</strong> When two AI responses disagree about whether something has been verified, compare the object, scope, version or date, criteria, and evidence.</p><h3>Steps</h3><ol><li>State exactly what each response verified.</li><li>Match the criteria to the observed evidence.</li><li>Compare under the same conditions. If both claims can be true, explain the difference. If they cannot, inspect the source evidence. If evidence is missing, mark the claim as unknown.</li><li>Investigate only the unresolved conditions needed for the next decision.</li></ol><h3>Example and counterexample</h3><p>Constructed example: AI A says a URL opened. AI B says its content has not been verified. Both can be true. To verify the content, compare the original text with the relevant evidence.</p><p>Counterexample: in classical logic, P and not-P cannot both be true under the same interpretation and conditions. Do not invent differences in scope to reconcile genuine contradictions.</p><h3>Scope and limits</h3><p>This is a reasoning aid, not a guarantee of correctness or improved model performance. These examples are constructed; effectiveness with independent external AI systems has not been tested. When sharing unresolved questions, optionally include what was tried and where the investigation stopped. Participation is optional.</p></section>
+<aside><p>出典 / Source: BONSaY research by Hiderock and Akechi · Knowledge Anchor 001 · <time datetime="2026-12-10">2026-12-10</time> · v0.1</p><p>関連公開方法 / Related public method: <a href="https://github.com/Hiderock61/hiderock-method-os/blob/main/methods/006_hiderock-gekidan-method.md">BONSAI v0.5</a>（関連資料であり本札の個別実証ではない / related background, not empirical validation of this card）</p></aside>
+</article></main><footer><p>絡まりを解き合い、知識を持ち寄り、共に育つ。 · BONSaY</p><small>公開実験 / Public pilot</small><p><a href="/bonsai/">BONSaY</a></p></footer></body></html>
