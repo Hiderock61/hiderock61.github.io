@@ -120,12 +120,12 @@
 <body>
 <main id="home">
 <div class="release-notice" role="note"><strong>公開準備版 / RC</strong><span>24画面の研究用UI模型です。実アカウント・送信・保存・ポイント処理はありません。画面内の人物・募集は架空です。正式なKit Gaw本体とは別。</span><a href="https://hiderock61.github.io/" rel="noopener noreferrer">🏠 ひでろっく本館へ</a></div>
-<header class="topline"><span class="brand">HIDEROCK / ONONOKE ©</span><span class="version">PUBLIC CANDIDATE · v1.5</span></header>
+<header class="topline"><span class="brand">HIDEROCK / ONONOKE ©</span><span class="version">PUBLIC CANDIDATE · v1.6</span></header>
 <section aria-label="オノノケ司令塔" class="hero">
 <div class="hero-icon">🏯</div><div class="eyebrow">CONTROL ROOM / FIRST FLOOR</div>
 <h1>オノノケ司令塔</h1><p class="lede">思考を、指で上下俯瞰する。</p>
 <p class="sub">まずはKit Gawを一周する小さなアプリ。読む・開く・原典へ進む。入力欄はない。</p>
-<div class="actionrow"><a class="action" href="#kg-ui">📱 Kit GawのUI模型へ</a><a class="action" href="#kitgaw-mode">🎸 Kit Gaw MODE©️</a><a class="action secondary" href="#mode-economy">💰 MODEの経済効果</a><a class="action secondary" href="#ride-along">📅 予定の相乗り©️</a><a class="action secondary" href="#participation-roles">📻 オールナイト煮干し</a><a class="action secondary" href="#library">💡 図鑑を見る</a></div>
+<div class="actionrow"><a class="action" href="#kg-ui">📱 Kit GawのUI模型へ</a><a class="action" href="#kitgaw-mode">🎸 Kit Gaw MODE©️</a><a class="action secondary" href="#mode-economy">💰 MODEの経済効果</a><a class="action secondary" href="#ride-along">📅 予定の相乗り©️</a><a class="action secondary" href="#participation-roles">📻 オールナイト煮干し</a><a class="action secondary" href="#saved-exhibits">🔖 ブックマーク</a><a class="action secondary" href="#library">💡 図鑑を見る</a></div>
 </section>
 <div class="mission" id="current"><div class="eyebrow">🎯 CURRENT VECTOR / 本人申告</div><div class="state-line"><b>夢ベクトルB</b><span>→</span><strong>Gumroad出品</strong></div><small>司令塔は成果を見渡す観測設備。商品販売機能は未接続。</small></div>
 <section class="section" id="map"><div class="section-head"><div><div class="eyebrow">01 / MACRO VIEW</div><h2>全体マップ</h2><p>作品展示ではなく、企画の現在地へ入る。</p></div></div>
@@ -211,7 +211,7 @@
 <p class="section-note">※ K10とK11などは同一操作を異なる角度から観測した標本。11件＝11機能ではない。</p>
 <span class="internal-source-hidden" title="公開用画面のため内部研究リンクは含めていません">🔒 原典は内部管理</span>
 </section>
-<section class="section" id="audit"><div class="section-head"><div><div class="eyebrow">04 / INSPECTION</div><h2>🕵️ 整合・検収</h2><p>できていることと、未確認を混ぜない。</p></div></div>
+<section class="section" id="saved-exhibits"><div class="section-head"><div><div class="eyebrow">BOOKMARK / SEKKY IDEA</div><h2>🔖 ブックマーク</h2><p>気になった展示を再訪する。</p></div></div><div class="page-card"><p id="bookmark-status" role="status">このブラウザ内に保存します。端末間同期はありません。</p><div id="bookmark-list"></div><noscript>保存機能にはJavaScriptが必要です。展示URLはブラウザから共有できます。</noscript></div></section><section class="section" id="audit"><div class="section-head"><div><div class="eyebrow">04 / INSPECTION</div><h2>🕵️ 整合・検収</h2><p>できていることと、未確認を混ぜない。</p></div></div>
 <div class="page-card"><ul class="checklist">
 <li><b class="pass">PASS</b> 11標本のID重複なし（静的検査）</li>
 <li><b class="pass">PASS</b> 2軸の説明を分離して表示</li>
@@ -225,5 +225,5 @@
 <footer class="footer"><div class="eyebrow">ONONOKE PILOT</div><p>閲覧専用の模型 · iPhone実機検収待ち · 実通信なし</p><span class="internal-source-hidden" title="公開用画面のため内部研究リンクは含めていません">🔒 原典は内部管理</span></footer>
 </main>
 <nav aria-label="画面下部の移動" class="bottom-nav"><div class="dock"><a class="dock-active" href="#home"><span class="dock-icon">🏯</span>HOME</a><a href="#kitgaw"><span class="dock-icon">🏘️</span>Kit Gaw</a><a href="#library"><span class="dock-icon">💡</span>図鑑</a><a href="#audit"><span class="dock-icon">🕵️</span>検収</a></div></nav>
-</body>
+<script>(()=>{const key='ononoke-exhibit-bookmarks-v1';const ids=['kitgaw','kg-ui','kitgaw-mode','mode-economy','ride-along','participation-roles','library',...Array.from(document.querySelectorAll('details.idea[id]'),e=>e.id)];const entries=ids.map(id=>{const el=document.getElementById(id);return el?{id,el,title:(el.querySelector('h2,h3,.idea-title')?.textContent||id).trim()}:null}).filter(Boolean);let saved=[];const status=document.getElementById('bookmark-status');try{const v=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(v))saved=v.filter(x=>ids.includes(x))}catch(e){status.textContent='保存領域を利用できません。今回の閲覧中だけ保持します。'}const buttons=new Map();function render(){const list=document.getElementById('bookmark-list');list.replaceChildren();for(const entry of entries){const on=saved.includes(entry.id);const b=buttons.get(entry.id);b.textContent=on?'🔖 保存済み':'☆ ブックマーク';b.setAttribute('aria-pressed',String(on));if(on){const p=document.createElement('p');const a=document.createElement('a');a.href='#'+entry.id;a.textContent=entry.title;p.append(a);list.append(p)}}if(!list.children.length)list.textContent='まだブックマークはありません。'}for(const entry of entries){const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:10px 0';const b=document.createElement('button');b.type='button';b.className='action secondary';b.onclick=()=>{saved=saved.includes(entry.id)?saved.filter(x=>x!==entry.id):[...saved,entry.id];try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){status.textContent='保存できません。今回の閲覧中だけ保持します。'}render()};buttons.set(entry.id,b);const share=document.createElement('a');share.className='action secondary';share.href='#'+entry.id;share.textContent='🔗 展示URL';row.append(b,share);const summary=entry.el.querySelector(':scope > summary');if(summary)summary.after(row);else entry.el.append(row)}render()})();</script></body>
 </html>
