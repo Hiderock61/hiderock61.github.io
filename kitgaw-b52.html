@@ -171,11 +171,11 @@ if(kind==='home'){
 }
 
 if(kind==='board')html=title('WANTED','掲示板')+'<div class="section"><h2>募集・予定</h2></div>'+btn('ユキ｜明日15:00 新宿でお茶　›','wanted/0','right','secondary full')+btn('ケン｜土曜14:00 御茶ノ水レコード屋巡り　›','wanted/1','right','secondary full');
-if(kind==='wanted'){const p=[['ユキ','明日15:00 新宿でお茶'],['ケン','土曜14:00 御茶ノ水レコード屋巡り']][i];html=crumb()+title('WANTED',p[0],p[1])+btn('一緒に行きたい','wanted-apply/'+i,'right','primary full')+btn('今回は見送る','board','left','secondary full')}
+if(kind==='wanted'){const p=[['ユキ','明日15:00 新宿でお茶'],['ケン','土曜14:00 御茶ノ水レコード屋巡り']][i];html=crumb()+title('WANTED',p[0],p[1])+btn('一緒に行きたい','wanted-apply/'+i,'right','primary full')+btn('今回は見送る','board','left','secondary full')+bookmark('wanted/'+i)}
 if(kind==='wanted-apply')html=crumb()+title('WANTED','参加希望を送る','模型内の操作です。実際の送信はありません。')+btn('参加希望を送る','wanted-done/'+i,'right','primary full')+btn('戻る','wanted/'+i,'left','secondary full');
 if(kind==='wanted-done')html=title('WANTED','参加希望を受け付けました','模型内の完了表示です。')+btn('掲示板へ戻る','board','left','primary full')+btn('HOMEへ戻る','home','right','secondary full');
 if(kind==='mail')html=title('KIT GAW MAIL','メッセージ')+'<p>受信箱</p><p class="small">メッセージの操作模型は次の施工で接続します。</p>'+btn('HOMEへ戻る','home','right','secondary full');
-if(kind==='watch')html=(crumb())+title('WATCH','ウォッチ','あとで読みたいコミュニティ・会話')+([...saved].reverse().map(key=>key.startsWith('thread/')?threadRow(+key.split('/')[1]):groupRow(+key.split('/')[1])).join('')||'<p>保存した場所はありません。</p>')+(history.at(-1)?.route==='explore'?'':btn('← 探索へ','explore','left','secondary full'));
+if(kind==='watch')html=(crumb())+title('WATCH','ウォッチ','あとで見るコミュニティ・掲示板・会話')+([...saved].reverse().map(key=>key.startsWith('wanted/')?btn((key==='wanted/0'?'ユキ｜明日15:00 新宿でお茶':'ケン｜土曜14:00 御茶ノ水レコード屋巡り')+' ›',key,'right','secondary full'):key.startsWith('thread/')?threadRow(+key.split('/')[1]):groupRow(+key.split('/')[1])).join('')||'<p>保存した場所はありません。</p>')+(history.at(-1)?.route==='explore'?'':btn('← 探索へ','explore','left','secondary full'));
 if(kind==='communities')html=crumb('マイコミュ')+title('COMMUNITIES','マイコミュ','参加中のコミュニティ')+(joined.size?'':'<p>まだ参加していません。探索から興味のある場所を開けます。</p>')+[...joined].map(i=>groupRow(i)).join('')+btn('← 探索へ','explore','left','secondary full');
 if(kind==='explore'){
  const m=models[mode46],cat=m.cat||'すべて',q=(m.query||'').trim().toLowerCase(),
