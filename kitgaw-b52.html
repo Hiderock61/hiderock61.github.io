@@ -145,7 +145,7 @@ const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"']/g,c
 const icons=['<path d="M3 10l9-7 9 7v10h-6v-6H9v6H3z"/>','<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>','<circle cx="9" cy="8" r="3"/><path d="M2 20v-2a7 7 0 0114 0v2M16 5a3 3 0 010 6M18 14a5 5 0 014 5"/>','<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0116 0v2"/>'];
 const tabs=[['board','WANTED'],['mail','メール'],['people','マイミク'],['me','マイページ'],['home','HOME']];
 function btn(label,route,dir='right',cl='secondary'){return `<button class="${cl}" data-go="${route}" data-dir="${dir}">${label}</button>`}function act(label,name,cl='secondary',v=''){return `<button class="${cl}" data-act="${name}" data-v="${v}">${label}</button>`}function avatar(i){let p=persons[i];return `<span class="avatar" style="background:${p[3]}">${p[0].slice(0,1)}</span>`}function rail(){return `<div class="rail" tabindex="0" aria-label="人物カードを左右にスクロール">${[...contacts].map(i=>`<button class="personcard" data-go="person/${i}" data-dir="down">${avatar(i)}<br>${persons[i][0]}</button>`).join('')}</div>`}function title(k,h,sub=''){return `<div class="eyebrow">${k}</div><h1>${h}</h1>${sub?`<p class="sub">${sub}</p>`:''}`}let resumePoint=null;
-const names={home:'HOME',board:'掲示板',watch:'ウォッチ',me:'マイページ',communities:'マイコミュ',people:'マイミク',foot:'足あと',explore:'探索'};
+const names={keep:'Keep',mail:'メール',home:'HOME',board:'掲示板',watch:'ウォッチ',me:'マイページ',communities:'マイコミュ',people:'マイミク',foot:'足あと',explore:'探索'};
 function nameOf(route){const [kind,i]=route.split('/');return kind==='group'?groups[i].name:kind==='person'?persons[i][0]:kind==='thread'?threads[i][1]:names[kind]||'HOME'}
 function crumb(){const origin=history.at(-1)?.route||'home';return `<div class="crumb"><button class="back" data-act="back">${backGlyph()} ${esc(nameOf(origin))}へ戻る</button><span></span></div>`}
 function activity(label,count,route,dir,mark){return btn(`<strong>${label}</strong><span>${count}</span><b>${mark}</b>`,route,dir,'activity')}
@@ -206,16 +206,18 @@ if(kind==='person'){
  html=crumb()+`<div class="identity52">${avatar(i)}<div><h1>${esc(p[0])}</h1><p>${esc(p[1])}</p></div></div>`+
  (common.length?'<div class="common52"><strong>共通のコミュニティ</strong><div class="profilechips49">'+common.map(g=>btn(groups[g].name+' ›','group/'+g,'up','crosschip49')).join('')+'</div></div>':'')+
  '<div class="section"><h2>所属コミュニティ</h2></div><div class="profilechips49">'+p[2].map(g=>btn(groups[g].name+' ›','group/'+g,'up','crosschip49')).join('')+'</div>'+
- (own?'':'<div class="profileactions52">'+act(contacts.has(i)?'マイミクから外す':'マイミクに保存','contact','secondary',i)+act(visited.has(i)?'訪問済み':'足あとを残す','visit','primary',i)+'</div><p class="small profilehint52">見るだけでは足あとは残りません。保存は自分用です。</p>')+
- '<div class="section"><h2>最近の発言</h2></div>'+quotes(i);
+ (own?'':'<div class="profileactions52">'+act(contacts.has(i)?'マイミクから外す':'マイミクに追加（模型）','contact','secondary',i)+(contacts.has(i)?'':act(models[mode46].watch.has(i)?'Keepから外す':'Keepする','keep55','secondary',i))+act(visited.has(i)?'訪問済み':'足あとを残す','visit','primary',i)+'</div><p class="small profilehint52">見るだけでは足あとは残りません。保存は自分用です。</p>')+
+ '';
 }
 
 if(kind==='foot')html=crumb('足あと')+title('FOOTPRINTS','足あと','')+'<aside class=teach><b>足あとをたどろう</b><br>名前をタップして、訪れた人のプロフィールや所属コミュニティを見てみよう。見るだけでは足あとは残りません。</aside>'+'<h2>届いた足あと <small class="count48">'+latest48().length+'人</small></h2>'+(latest48().map(x=>personRow(x.p,received.some(e=>e.p===x.p&&(e.new||models[mode46].activeNew.has(e.id))))).join('')||'<p class="sub">まだ足あとは届いていません。</p>')+'<div class="section"><h2>自分の訪問 <small class="count48">'+visited.size+'人</small></h2></div>'+([...visited].map(personRow).join('')||'<p class="sub">まだ訪問していません。</p>');
 if(kind==='match'){
  let t=threads[i];html=crumb()+title('研究用の確認','話したい希望が一致しました')+'<p>'+persons[target51(i)][0]+'さんとの、この話題についての架空の一致です。</p><p class="small">会話・返信・接触の同意とは別です。実DMは未接続。</p>' +act('話題へ戻る','back','primary full')+act('自分の希望を取り消す','withdraw50','secondary full',i)
 }
+if(kind==='keep')html=title('KEEP','気になる人','自分だけのマイミク候補リスト')+([...models[mode46].watch].filter(j=>!contacts.has(j)).map(j=>personRow(j)+act('Keepから外す','keep55','secondary full',j)).join('')||'<p>まだ候補はいません。</p>');
 if(kind==='me'){
- html=title('MY PAGE','マイページ')+
+ const own=self51(),p=persons[own]||['ゲスト','音楽と街歩きが好き。'];
+ html=title('MY PAGE','マイページ')+'<div class="identity52">'+(persons[own]?avatar(own):'<span class="avatar" style="background:#657f96">G</span>')+'<div><h1>'+esc(p[0])+'</h1><p>'+esc(p[1])+'</p><small>プロフィール（架空の見本）</small></div></div><div class="section"><h2>マイコミュ</h2></div><div class="profilechips49">'+[...joined].slice(0,5).map(g=>btn(groups[g].name+' ›','group/'+g,'up','crosschip49')).join('')+'</div><div class="section"><h2>マイミク</h2></div>'+[...contacts].slice(0,5).map(j=>personRow(j)).join('')+activity('Keep',[...models[mode46].watch].filter(j=>!contacts.has(j)).length+' 人','keep','right','→')+
  (resumePoint?`<div class="resume44"><small>前回の続き</small>${act(esc(nameOf(resumePoint.route))+'　→','resume','full')}<small>${esc(nameOf(resumePoint.history.at(-1)?.route||'home'))} から開いた画面</small></div>`:'')+
  '<div class="section"><h2>自分の活動</h2></div>'+
  activity('マイコミュ',joined.size+' 件','communities','up','↑')+
@@ -330,7 +332,7 @@ document.addEventListener('input',e=>{if(e.target.id==='message')drafts[Number(c
  const m=models[mode46];if(a==='cat49')m.cat=v;if(a==='view49')m.talk=v==='talk';if(a==='clear49'){m.cat='すべて';m.query=''}
  refresh();return
 }
-if(a==='save'){saved.has(v)?saved.delete(v):saved.add(v);refresh();toast(saved.has(v)?'ウォッチに追加しました':'ウォッチから外しました');return}if(a==='back')back();if(a==='filter'){filters[current]=v;refresh()}if(a==='close')closeSheet();if(a==='join'){if(joined.has(i)){toast('所属中です');return}joined.add(i);refresh();toast('コミュニティに参加しました。')}if(a==='contact'){if(i===self51())return;contacts.has(i)?contacts.delete(i):contacts.add(i);models[mode46].offset=0;models[mode46].watch.delete(i);refresh();toast('自分の人物リストを更新しました。')}if(a==='visit'&&!visited.has(i)&&i!==self51()){showSheet(`<h2>${persons[i][0]}を訪問する？</h2><p>訪問すると、相手に足あとが残るという架空の動作を再現します。</p>${act('訪問する','confirmvisit','primary full',i)}${act('キャンセル','close','secondary full')}`);pendingVisit51={mode:mode46,person:i};}
+if(a==='save'){saved.has(v)?saved.delete(v):saved.add(v);refresh();toast(saved.has(v)?'ウォッチに追加しました':'ウォッチから外しました');return}if(a==='back')back();if(a==='filter'){filters[current]=v;refresh()}if(a==='close')closeSheet();if(a==='join'){if(joined.has(i)){toast('所属中です');return}joined.add(i);refresh();toast('コミュニティに参加しました。')}if(a==='keep55'){if(contacts.has(i)||i===self51())return;let k=models[mode46].watch;k.has(i)?k.delete(i):k.add(i);refresh();return}if(a==='contact'){if(i===self51())return;contacts.has(i)?contacts.delete(i):contacts.add(i);models[mode46].offset=0;models[mode46].watch.delete(i);refresh();toast('自分の人物リストを更新しました。')}if(a==='visit'&&!visited.has(i)&&i!==self51()){showSheet(`<h2>${persons[i][0]}を訪問する？</h2><p>訪問すると、相手に足あとが残るという架空の動作を再現します。</p>${act('訪問する','confirmvisit','primary full',i)}${act('キャンセル','close','secondary full')}`);pendingVisit51={mode:mode46,person:i};}
 if(a==='confirmvisit'){
  if(!pendingVisit51||pendingVisit51.mode!==mode46||pendingVisit51.person!==i||visited.has(i)||i===self51()){closeSheet();return}
  visited.add(i);deliver51(i);closeSheet();refresh();if(models[mode46].points50&&(visited.size===9||visited.size===10))milestone(visited.size);else toast('足あとを残しました（模型）')}if(a==='post'){let t=$('#message')?.value.trim()||'',im=photoData?.route===current?photoData.data:null;if(!t&&!im){toast('本文か画像を選んでください。');return}(posts[i]??=[]).push({text:t,img:im,info:(notes[i]||[]).filter(Boolean),author51:self51()});delete notes[i];drafts[i]='';photoData=null;refresh();toast('模型内に投稿しました。')}if(a==='want'){
