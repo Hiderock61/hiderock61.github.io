@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="JSONの構文を確認し、数値や文字列を書き換えずに読みやすく整形します。"><title>JSON構文チェック・整形器 | HIDEROCK TOOLS</title><style>:root{color-scheme:dark;--bg:#101214;--panel:#191d20;--line:#343d43;--text:#f3f4ef;--muted:#aeb9bf;--accent:#a8e4c8;--warn:#ffd48e}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,sans-serif}main{max-width:940px;margin:auto;padding:28px 20px 48px}header{margin-bottom:24px}a{color:var(--accent)}header a{text-decoration:none;font-size:13px;font-weight:750;letter-spacing:.06em}h1{font-size:clamp(26px,5vw,38px);letter-spacing:-.04em;line-height:1.3;margin:12px 0 8px}h2{font-size:17px;margin:0 0 12px}p{margin:8px 0}.help,footer{color:var(--muted);font-size:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}label{display:block;font-weight:700;margin:0 0 8px}textarea,input[type=text],input[type=file]{width:100%;display:block;padding:12px;border-radius:8px;border:1px solid var(--line);background:#101214;color:var(--text);font:15px/1.6 ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere}textarea{resize:vertical;min-height:160px}input[type=file]{font-family:inherit}::file-selector-button{background:#263234;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:9px 12px;margin-right:12px;cursor:pointer}textarea:focus,input:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}button{font:inherit;font-weight:700;padding:10px 15px;min-height:46px;border:1px solid var(--line);border-radius:8px;background:#242b2e;color:var(--text);cursor:pointer}button.primary{background:var(--accent);color:#10221a;border-color:transparent;flex:1;min-width:128px}button:disabled{opacity:.5;cursor:default}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:9px}.stat{background:#101214;padding:12px 8px;border-radius:9px;border:1px solid var(--line);text-align:center}.stat strong{display:block;font-size:clamp(20px,4vw,30px);line-height:1.3;overflow-wrap:anywhere}.stat span{font-size:12px;color:var(--muted)}.status{color:var(--accent);font-weight:700}.warning{color:var(--warn)}[hidden]{display:none!important}footer{margin-top:20px}.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mono{font-family:ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere} @media(max-width:600px){.split{grid-template-columns:1fr}}@media(max-width:440px){main{padding:22px 14px 30px}.panel{padding:14px}.actions button{padding:9px 11px}}</style></head>
+<body><main><header><a href="./">HIDEROCK TOOLS / 工具工房</a><h1>JSON構文チェック・整形器</h1><p>JSONの構文を確認し、数値や文字列を書き換えずに読みやすく整形します。</p></header>
+
+<section class="panel"><label for="input">JSONを貼り付ける</label><textarea id="input" rows="8" spellcheck="false" placeholder='{"name":"sample","items":[1,2]}'></textarea><div class="actions"><button id="run" class="primary">構文確認・整形</button><button id="compact">圧縮</button><button id="sample">サンプル</button><button id="clear">クリア</button></div><p id="status" role="status"></p><p class="help">構文のみを検査します。データの意味や必須項目、重複キーの有無は検査しません。最大1,000,000 UTF-16コード単位、整形後6 MB相当まで。</p></section>
+<section class="panel" id="results" hidden><label for="output">整形結果</label><textarea id="output" readonly rows="8"></textarea><div class="actions"><button id="copy" class="primary">結果をコピー</button></div><p class="help">文字列内の空白、数値の表記、キーの順序、重複キーを保持。JSON.parseの値を再シリアライズしないため、巨大な整数も丸めません。</p></section>
+
+<footer><p>入力情報を外部送信・保存しない単一HTML工具。AIと共同制作。</p><a href="https://github.com/Hiderock61/hiderock61.github.io/commits/main/tools/json-check.html">制作指示・変更履歴</a></footer></main>
+<script>
+"use strict";
+// Public AI brief, 2026-12-28: Validate JSON syntax and reformat original lexemes, preserving numeric spellings, escapes, key order and duplicate keys. No schema validation; reject invalid syntax and limit output size.
+const $=id=>document.getElementById(id);
+function status(message,bad=false){const el=$('status');el.textContent=message;el.className=bad?'warning':'status';}
+async function copyOutput(id){const el=$(id);try{await navigator.clipboard.writeText(el.value);status('コピーしました。');}catch{el.focus();el.select();status('自動コピーできません。選択範囲を手動でコピーしてください。',true);}}
+
+
+function transformJSON(s,pretty){
+ if(s.length>1_000_000)throw new Error('入力が長すぎます。');
+ JSON.parse(s); // validate syntax, never use the parsed values to serialize
+ let out='',depth=0,inString=false,escaped=false;
+ const ws=c=>c===' '||c==='\n'||c==='\r'||c==='\t';
+ const emit=t=>{if(out.length+t.length>6_000_000)throw new Error('整形後の容量が上限を超えます。');out+=t;};
+ const newline=d=>{if(pretty)emit('\n'+'  '.repeat(d));};
+ // Work on original lexemes. A closing token directly after an opening token is empty.
+ let prev='';
+ for(let i=0;i<s.length;i++){
+  const c=s[i];
+  if(inString){emit(c);if(escaped)escaped=false;else if(c==='\\')escaped=true;else if(c==='"'){inString=false;prev='"';}continue;}
+  if(ws(c))continue;
+  if(c==='}'||c===']'){
+   depth--;if((prev==='{'&&c==='}')||(prev==='['&&c===']')){emit(c);}
+   else{newline(depth);emit(c);}
+  }else{
+   if(prev==='{'||prev==='[')newline(depth);
+   if(c==='{'||c==='['){emit(c);depth++;}
+   else if(c===','){emit(c);newline(depth);}
+   else if(c===':'){emit(pretty?': ':':');}
+   else{emit(c);if(c==='"'){inString=true;escaped=false;}}
+  }
+  prev=c;
+ }
+ return out;
+}
+function invalidate(){$('results').hidden=true;$('output').value='';status('');}
+function run(pretty){
+ invalidate();const s=$('input').value;
+ if(!s.trim()){status('JSONを入力してください。',true);return;}
+ try{$('output').value=transformJSON(s,pretty);$('results').hidden=false;status(pretty?'構文OK・整形しました。':'構文OK・圧縮しました。');}
+ catch(e){status('確認できません：'+e.message,true);}
+}
+$('input').addEventListener('input',invalidate);
+$('run').addEventListener('click',()=>run(true));
+$('compact').addEventListener('click',()=>run(false));
+$('sample').addEventListener('click',()=>{$('input').value='{"name":"工具","big":900719925474099312345,"items":[1,{"x":"a   b"},{}],"active":true}';run(true);});
+$('clear').addEventListener('click',()=>{$('input').value='';invalidate();$('input').focus();});
+$('copy').addEventListener('click',()=>copyOutput('output'));
+
+</script></body></html>
