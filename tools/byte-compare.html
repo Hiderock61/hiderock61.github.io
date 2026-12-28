@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Byte Compare｜2ファイル完全一致判定</title>
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --card: #1a1a1a;
+      --border: #333;
+      --text: #e8e8e8;
+      --muted: #888;
+      --accent: #4ade80;
+      --danger: #f87171;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      width: 100%;
+      max-width: 420px;
+    }
+    h1 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+    .file-row {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input[type="file"] {
+      width: 100%;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+    .meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+      min-height: 1.2em;
+    }
+    .result {
+      margin-top: 24px;
+      padding: 16px;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 1rem;
+      border: 1px solid transparent;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .result.idle {
+      background: #222;
+      color: var(--muted);
+      border-color: var(--border);
+    }
+    .result.match {
+      background: rgba(74, 222, 128, 0.12);
+      color: var(--accent);
+      border-color: rgba(74, 222, 128, 0.35);
+    }
+    .result.diff {
+      background: rgba(248, 113, 113, 0.12);
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+    .result.warn {
+      background: rgba(251, 191, 36, 0.1);
+      color: var(--warn);
+      border-color: rgba(251, 191, 36, 0.3);
+    }
+    .note {
+      margin-top: 20px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Byte Compare</h1>
+    <p class="sub">2つのファイルのバイト列を直接比較します。外部通信なし・単一HTML。</p>
+
+    <div class="file-row">
+      <label for="file1">ファイル 1</label>
+      <input type="file" id="file1">
+      <div class="meta" id="meta1">未選択</div>
+    </div>
+
+    <div class="file-row">
+      <label for="file2">ファイル 2</label>
+      <input type="file" id="file2">
+      <div class="meta" id="meta2">未選択</div>
+    </div>
+
+    <div class="result idle" id="result">ファイルを2つ選択してください</div>
+
+    <p class="note">
+      ・両方選択されるまで判定しません<br>
+      ・完全一致（全バイト同一）か不一致のみを表示します<br>
+      ・ブラウザ内で完結。サーバー送信なし
+    </p>
+  </div>
+
+  <script>
+    const file1 = document.getElementById('file1');
+    const file2 = document.getElementById('file2');
+    const meta1 = document.getElementById('meta1');
+    const meta2 = document.getElementById('meta2');
+    const result = document.getElementById('result');
+
+    let buf1 = null;
+    let buf2 = null;
+    const states = new Map([[file1, {seq:0, status:"idle"}], [file2, {seq:0, status:"idle"}]]);
+
+    function formatSize(n) {
+      if (n < 1024) return n + ' B';
+      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+      return (n / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function setResult(text, cls) {
+      result.textContent = text;
+      result.className = 'result ' + cls;
+    }
+
+    function compare() {
+      const status = [...states.values()].map(s => s.status);
+      if (status.includes("error")) { setResult("読み込みに失敗しました", "warn"); return; }
+      if (status.includes("loading")) { setResult("読み込み中・未判定", "idle"); return; }
+      if (buf1 === null || buf2 === null) {
+        setResult('ファイルを2つ選択してください', 'idle');
+        return;
+      }
+
+      if (buf1.byteLength !== buf2.byteLength) {
+        setResult('不一致（サイズが異なります）', 'diff');
+        return;
+      }
+
+      const a = new Uint8Array(buf1);
+      const b = new Uint8Array(buf2);
+      for (let i = 0; i < a.length; i++) {
+        if (a[i] !== b[i]) {
+          setResult('不一致（バイト列が異なります）', 'diff');
+          return;
+        }
+      }
+      setResult('完全一致', 'match');
+    }
+
+    function readFile(input, metaEl, setter) {
+      const state = states.get(input);
+      const seq = ++state.seq;
+      setter(null);
+      const f = input.files[0];
+      state.status = f ? 'loading' : 'idle';
+      metaEl.textContent = f ? f.name + ' ／ ' + formatSize(f.size) : '未選択';
+      compare();
+      if (!f) return;
+      const reader = new FileReader();
+      const fail = () => {
+        if (seq !== state.seq) return;
+        setter(null);
+        state.status = 'error';
+        metaEl.textContent = '読み込み失敗';
+        compare();
+      };
+      reader.onload = () => {
+        if (seq !== state.seq) return;
+        setter(reader.result);
+        state.status = 'ready';
+        compare();
+      };
+      reader.onerror = fail;
+      reader.onabort = fail;
+      try { reader.readAsArrayBuffer(f); } catch (e) { fail(); }
+    }
+
+    file1.addEventListener('change', () => {
+      readFile(file1, meta1, (b) => { buf1 = b; });
+    });
+    file2.addEventListener('change', () => {
+      readFile(file2, meta2, (b) => { buf2 = b; });
+    });
+  </script>
+</body>
+</html>
